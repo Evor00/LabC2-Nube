@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechStore · Panel de control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f1f5f9;
+  --sidebar: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --violet: #7c3aed;
+  --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 10px 40px -12px rgba(15, 23, 42, 0.1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 90% 60% at 100% 0%, rgba(37, 99, 235, 0.06), transparent),
+    radial-gradient(ellipse 70% 50% at 0% 100%, rgba(124, 58, 237, 0.05), transparent);
+}
+
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 272px;
+  height: 100vh;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  padding: 0;
+  overflow-y: auto;
+  z-index: 100;
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.04);
+}
+.sidebar-logo {
+  padding: 24px 22px 20px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface-2), var(--sidebar));
+}
+.sidebar-logo .brand-mark {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.sidebar-logo h2 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.sidebar-logo p { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+
+.user-info {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.user-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  border: 2px solid #fff;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  margin-bottom: 10px;
+}
+.user-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.user-role {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.role-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  margin-top: 8px;
+  letter-spacing: 0.03em;
+}
+.role-Admin { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.role-Gerente { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.role-Empleado { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.role-Auditor { background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe; }
+.role-none { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; font-weight: 500; }
+
+nav { padding: 14px 10px 28px; }
+.nav-section {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #94a3b8;
+  padding: 14px 14px 8px;
+  text-transform: uppercase;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 3px 8px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+.nav-item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  border-color: var(--border);
+}
+.nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(37, 99, 235, 0.2);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
+.nav-item span.ico { font-size: 17px; width: 26px; text-align: center; }
+
+.main { margin-left: 272px; min-height: 100vh; position: relative; z-index: 1; }
+
+.topbar {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.topbar h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.topbar h1::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--accent), #6366f1);
+  margin-right: 12px;
+  vertical-align: middle;
+}
+.btn-logout {
+  padding: 10px 18px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  background: #fff;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+.btn-logout:hover {
+  background: #fef2f2;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.12);
+}
+
+.content { padding: 28px 32px 48px; }
+
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.35s ease; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 22px 22px 20px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--accent), #6366f1);
+  border-radius: 4px 0 0 4px;
+}
+.stat-card.blue { --accent: #2563eb; }
+.stat-card.green { --accent: #059669; }
+.stat-card.orange { --accent: #d97706; }
+.stat-card.red { --accent: #dc2626; }
+.stat-num {
+  font-family: var(--mono);
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.stat-lbl { font-size: 13px; color: var(--muted); margin-top: 6px; font-weight: 500; }
+
+.table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.table-header {
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.table-header h3 { font-size: 16px; font-weight: 700; color: var(--ink); }
+
+table { width: 100%; border-collapse: collapse; }
+th {
+  background: #f8fafc;
+  padding: 13px 18px;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 14px 18px;
+  font-size: 14px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #f8fafc; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-group label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: var(--font);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.15s, box-shadow 0.2s;
+}
+.btn:hover { filter: brightness(1.02); transform: translateY(-1px); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #4338ca);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
+}
+.btn-success {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+.btn-danger {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+.btn-warning {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+.btn-sm { padding: 7px 12px; font-size: 12px; }
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover {
+  color: var(--ink);
+  border-color: rgba(37, 99, 235, 0.25);
+  background: var(--surface-2);
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+.badge-admin { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+.badge-gerente { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.badge-empleado { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.badge-auditor { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.badge-premium { background: #fffbeb; color: #a16207; border: 1px solid #fde047; }
+.badge-normal { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+.badge-ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.badge-block { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.18);
+}
+.modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 22px; color: var(--ink); }
+.modal-footer { display: flex; gap: 12px; justify-content: flex-end; margin-top: 22px; flex-wrap: wrap; }
+
+.alert {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin: 14px 0;
+  display: none;
+  font-family: var(--mono);
+}
+.alert-error { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.alert-success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+.perm-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+.perm-table th,
+.perm-table td {
+  border: 1px solid var(--border);
+  padding: 12px 14px;
+  text-align: center;
+  color: #334155;
+}
+.perm-table th {
+  background: #f8fafc;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.perm-table td:first-child { text-align: left; font-weight: 600; color: var(--ink); }
+.perm-table tr.abac-row td { background: #eef2ff !important; }
+
+.yes { color: #059669; font-size: 18px; }
+.no { color: #dc2626; font-size: 18px; }
+.partial { color: #d97706; font-size: 16px; font-weight: 600; }
+
+.empty { text-align: center; padding: 48px 24px; color: var(--muted); }
+.empty span { font-size: 40px; display: block; margin-bottom: 12px; opacity: 0.85; }
+
+.token-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  word-break: break-word;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  display: inline-block;
+  max-width: 100%;
+}
+
+.sim-result {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  display: none;
+  border: 1px solid transparent;
+}
+.sim-result.sim-ok {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+.sim-result.sim-deny {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+.sim-result small {
+  display: block;
+  margin-top: 10px;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pad-inner { padding: 22px; }
+
+@media (max-width: 900px) {
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    box-shadow: none;
+  }
+  .main { margin-left: 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: 16px; }
+  .nav-section { width: 100%; }
+  .nav-item { margin: 2px 4px; flex: 1 1 auto; min-width: 140px; justify-content: center; }
+  .form-grid { grid-template-columns: 1fr; }
+  .content { padding: 20px 16px 40px; }
+  .topbar { padding: 14px 16px; flex-wrap: wrap; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand-mark">TechStore OS</div>
+    <h2>TechStore</h2>
+    <p>Inventario · políticas RBAC / ABAC</p>
+  </div>
+  <div class="user-info">
+    <div class="user-avatar" id="avatar-initials">?</div>
+    <div class="user-name" id="sidebar-nombre">Cargando...</div>
+    <div class="user-role">Rol:</div>
+    <span class="role-badge" id="sidebar-role-badge">-</span>
+  </div>
+  <nav>
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="goto('dashboard')"><span class="ico">📊</span> Dashboard</div>
+    <div class="nav-section">Gestión</div>
+    <div class="nav-item" onclick="goto('productos')"><span class="ico">📦</span> Productos</div>
+    <div class="nav-item admin-only" onclick="goto('usuarios')"><span class="ico">👥</span> Usuarios</div>
+    <div class="nav-item" onclick="goto('roles')"><span class="ico">🎭</span> Roles</div>
+    <div class="nav-section">Seguridad</div>
+    <div class="nav-item" onclick="goto('permisos')"><span class="ico">🔐</span> Permisos ABAC</div>
+    <div class="nav-item admin-only" onclick="goto('audit')"><span class="ico">📋</span> Audit Log</div>
+    <div class="nav-section">Cuenta</div>
+    <div class="nav-item" onclick="goto('mfa')"><span class="ico">🔑</span> Configurar MFA</div>
+  </nav>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h1 id="page-title">Dashboard</h1>
+    <button class="btn-logout" onclick="logout()">🚪 Cerrar Sesión</button>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card blue"><div class="stat-num" id="stat-productos">-</div><div class="stat-lbl">📦 Productos</div></div>
+        <div class="stat-card green"><div class="stat-num" id="stat-usuarios">-</div><div class="stat-lbl">👥 Usuarios</div></div>
+        <div class="stat-card orange"><div class="stat-num" id="stat-roles">-</div><div class="stat-lbl">🎭 Roles</div></div>
+        <div class="stat-card red"><div class="stat-num" id="stat-premium">-</div><div class="stat-lbl">⭐ Premium</div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><h3>🔐 Tu Sesión Activa</h3></div>
+        <div class="pad-inner">
+          <table>
+            <tr><th>Campo</th><th>Valor</th></tr>
+            <tr><td>Nombre</td><td id="info-nombre">-</td></tr>
+            <tr><td>Rol</td><td id="info-rol">-</td></tr>
+            <tr><td>Token JWT</td><td><code id="info-token" class="token-chip">-</code></td></tr>
+            <tr><td>MFA</td><td id="info-mfa">-</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><h3>📋 Últimas Acciones (Audit Log)</h3></div>
+        <table>
+          <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Recurso</th></tr></thead>
+          <tbody id="audit-mini"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PRODUCTOS -->
+    <div class="page" id="page-productos">
+      <div class="table-card">
+        <div class="table-header">
+          <h3>📦 Gestión de Productos</h3>
+          <div id="btn-crear-producto"></div>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Categoría</th><th>Tienda</th><th>Tipo</th><th>Acciones</th></tr></thead>
+          <tbody id="tabla-productos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USUARIOS -->
+    <div class="page" id="page-usuarios">
+      <div class="table-card">
+        <div class="table-header"><h3>👥 Gestión de Usuarios</h3></div>
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Email</th><th>Tienda</th><th>Roles</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="tabla-usuarios"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ROLES -->
+    <div class="page" id="page-roles">
+      <div class="table-card">
+        <div class="table-header">
+          <h3>🎭 Gestión de Roles</h3>
+          <div id="btn-crear-rol"></div>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Descripción</th><th>Fecha</th><th>Acciones</th></tr></thead>
+          <tbody id="tabla-roles"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PERMISOS ABAC -->
+    <div class="page" id="page-permisos">
+      <div class="table-card">
+        <div class="table-header"><h3>🔐 Matriz de Permisos ABAC</h3></div>
+        <div style="padding:20px;overflow-x:auto">
+          <table class="perm-table">
+            <thead>
+              <tr><th>Acción</th><th>👑 Admin</th><th>🏪 Gerente</th><th>👷 Empleado</th><th>🔍 Auditor</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Ver productos (todos)</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+              <tr><td>Ver productos (su tienda)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+              <tr><td>Crear producto normal</td><td class="yes">✓</td><td class="yes">✓ su tienda</td><td class="yes">✓ su tienda</td><td class="no">✗</td></tr>
+              <tr><td>Crear producto PREMIUM</td><td class="yes">✓</td><td class="yes">✓ su tienda</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>UPDATE (editar)</td><td class="yes">✓ todos los campos, todas las tiendas</td><td class="partial">✓ todos menos categoría · su tienda</td><td class="yes">✓ solo stock · su tienda</td><td class="no">✗</td></tr>
+              <tr><td>Eliminar producto normal</td><td class="yes">✓</td><td class="yes">✓ su tienda</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>Eliminar producto PREMIUM</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr class="abac-row"><td><strong>Crear Roles</strong></td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr class="abac-row"><td><strong>Editar/Eliminar Roles</strong></td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr class="abac-row"><td><strong>Ver Roles</strong></td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+              <tr class="abac-row"><td><strong>Gestionar Usuarios</strong></td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:18px;font-size:13px;color:var(--muted)">
+            <strong style="color:#059669">✓</strong> Permitido · <strong style="color:#dc2626">✗</strong> Denegado · <strong style="color:#d97706">~</strong> Parcial
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulador ABAC -->
+      <div class="table-card">
+        <div class="table-header"><h3>🧪 Simulador de Permisos</h3></div>
+        <div style="padding:20px">
+          <div class="form-grid">
+            <div class="form-group"><label>Rol del usuario</label>
+              <select id="sim-rol"><option value="Admin">Admin</option><option value="Gerente">Gerente</option><option value="Empleado">Empleado</option><option value="Auditor">Auditor</option></select></div>
+            <div class="form-group"><label>Tienda del usuario</label>
+              <select id="sim-tienda-user"><option value="1">Tienda 1 - Lima Centro</option><option value="2">Tienda 2 - Miraflores</option><option value="3">Tienda 3 - Arequipa</option></select></div>
+            <div class="form-group"><label>Acción a realizar</label>
+              <select id="sim-accion"><option value="SELECT">SELECT (Ver)</option><option value="INSERT">INSERT (Crear)</option><option value="UPDATE">UPDATE (Editar)</option><option value="DELETE">DELETE (Eliminar)</option></select></div>
+            <div class="form-group"><label>Tienda del producto</label>
+              <select id="sim-tienda-prod"><option value="1">Tienda 1 - Lima Centro</option><option value="2">Tienda 2 - Miraflores</option><option value="3">Tienda 3 - Arequipa</option></select></div>
+            <div class="form-group"><label>¿Es Premium?</label>
+              <select id="sim-premium"><option value="false">No (Normal)</option><option value="true">Sí (Premium)</option></select></div>
+            <div class="form-group"><label>Campo a editar (solo UPDATE)</label>
+              <select id="sim-campo"><option value="stock">stock</option><option value="precio">precio</option><option value="nombre">nombre</option><option value="categoria">categoria</option></select></div>
+          </div>
+          <button class="btn btn-primary" onclick="simularPermiso()" style="margin-top:18px">🔍 Simular permiso</button>
+          <div id="sim-resultado" class="sim-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUDIT LOG -->
+    <div class="page" id="page-audit">
+      <div class="table-card">
+        <div class="table-header"><h3>📋 Audit Log - Historial de Acciones</h3></div>
+        <table>
+          <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Recurso</th><th>Detalle</th></tr></thead>
+          <tbody id="tabla-audit"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MFA CONFIG -->
+    <div class="page" id="page-mfa">
+      <div class="table-card" style="max-width:520px">
+        <div class="table-header"><h3>🔑 MFA · autenticador</h3></div>
+        <div class="pad-inner">
+          <p style="color:var(--muted);margin-bottom:22px;font-size:14px;line-height:1.5">Activa TOTP con Google Authenticator (u otra app compatible).</p>
+          <button class="btn btn-primary" onclick="activarMFA()">Generar QR de enrolamiento</button>
+          <div id="mfa-qr" style="margin-top:22px;text-align:center;display:none">
+            <p style="margin-bottom:14px;font-size:13px;color:var(--muted)">Escanea el código con tu app:</p>
+            <img id="mfa-qr-img" alt="QR MFA" style="border:1px solid var(--line);border-radius:12px;max-width:220px;box-shadow:0 12px 40px rgba(0,0,0,.4)">
+            <p style="margin-top:14px;font-size:12px;color:var(--muted)">Secreto (manual): <code id="mfa-secret" class="token-chip" style="display:inline-block;margin-top:6px"></code></p>
+          </div>
+          <div class="alert alert-success" id="mfa-alert"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL PRODUCTO -->
+<div class="modal-overlay" id="modal-producto">
+  <div class="modal">
+    <h3 id="modal-prod-title">Nuevo Producto</h3>
+    <div class="form-grid">
+      <div class="form-group" style="grid-column:1/-1"><label>Nombre</label><input type="text" id="prod-nombre"></div>
+      <div class="form-group" style="grid-column:1/-1"><label>Descripción</label><input type="text" id="prod-desc"></div>
+      <div class="form-group"><label>Precio (S/.)</label><input type="number" id="prod-precio" min="0" step="0.01"></div>
+      <div class="form-group"><label>Stock</label><input type="number" id="prod-stock" min="0"></div>
+      <div class="form-group"><label>Categoría</label><input type="text" id="prod-categoria"></div>
+      <div class="form-group"><label>Tienda</label>
+        <select id="prod-tienda">
+          <option value="1">Lima Centro</option><option value="2">Miraflores</option><option value="3">Arequipa</option>
+        </select>
+      </div>
+      <div class="form-group"><label>¿Es Premium?</label>
+        <select id="prod-premium"><option value="false">No</option><option value="true">Sí</option></select>
+      </div>
+    </div>
+    <div class="alert alert-error" id="modal-prod-error"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="cerrarModal('modal-producto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarProducto()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ROL -->
+<div class="modal-overlay" id="modal-rol">
+  <div class="modal">
+    <h3 id="modal-rol-title">Nuevo Rol</h3>
+    <div class="form-group"><label>Nombre</label><input type="text" id="rol-nombre"></div>
+    <div class="form-group" style="margin-top:12px"><label>Descripción</label><input type="text" id="rol-desc"></div>
+    <div class="alert alert-error" id="modal-rol-error"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="cerrarModal('modal-rol')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarRol()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ASIGNAR ROL -->
+<div class="modal-overlay" id="modal-asignar-rol">
+  <div class="modal">
+    <h3>Asignar Rol al Usuario</h3>
+    <p id="asignar-rol-user" style="color:var(--muted);margin-bottom:16px;font-size:13px"></p>
+    <div class="form-group"><label>Rol a asignar</label>
+      <select id="asignar-rol-select"></select>
+    </div>
+    <div class="alert alert-error" id="modal-asignar-error"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" onclick="cerrarModal('modal-asignar-rol')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarAsignarRol()">Asignar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+let TOKEN = localStorage.getItem('token');
+let NOMBRE = localStorage.getItem('nombre');
+let editingProdId = null;
+let editingRolId  = null;
+let asignarUserId = null;
+
+function normalizarRol(v) {
+  if (v == null || v === '' || v === 'null' || v === 'undefined') return null;
+  return v;
+}
+let ROL = normalizarRol(localStorage.getItem('rol'));
+
+// Verificar sesión
+if (!TOKEN) window.location.href = '/';
+
+function applyRolAlUI() {
+  const rb = document.getElementById('sidebar-role-badge');
+  const etiqueta = ROL || 'Sin rol asignado';
+  rb.textContent = etiqueta;
+  rb.className = 'role-badge ' + (ROL ? 'role-' + ROL : 'role-none');
+  document.getElementById('info-rol').textContent = etiqueta;
+  document.querySelectorAll('.admin-only').forEach((el) => {
+    el.style.display = ROL === 'Admin' ? '' : 'none';
+  });
+}
+
+// Inicializar UI (el rol real viene de la BD en sincronizarPerfil)
+document.getElementById('sidebar-nombre').textContent = NOMBRE || '-';
+const init = (NOMBRE||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+document.getElementById('avatar-initials').textContent = init;
+document.getElementById('info-nombre').textContent = NOMBRE;
+document.getElementById('info-token').textContent = TOKEN ? TOKEN.substring(0,50)+'...' : '-';
+applyRolAlUI();
+
+async function sincronizarPerfil() {
+  const me = await api('GET', '/auth/me');
+  if (!me?.ok || !me.data?.data) return;
+  const d = me.data.data;
+  ROL = d.rol || null;
+  localStorage.setItem('rol', ROL || '');
+  if (d.nombre_completo) {
+    NOMBRE = d.nombre_completo;
+    localStorage.setItem('nombre', d.nombre_completo);
+    document.getElementById('sidebar-nombre').textContent = d.nombre_completo;
+    document.getElementById('info-nombre').textContent = d.nombre_completo;
+    document.getElementById('avatar-initials').textContent = d.nombre_completo.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  }
+  applyRolAlUI();
+}
+
+function headers() { return { 'Content-Type':'application/json', 'Authorization':'Bearer '+TOKEN }; }
+
+async function api(method, path, body) {
+  try {
+    const r = await fetch(API+path, { method, headers:headers(), body: body?JSON.stringify(body):undefined });
+    const d = await r.json();
+    if (r.status === 401) { logout(); return null; }
+    return { ok: r.ok, status: r.status, data: d };
+  } catch(e) { return { ok:false, data:{ error:'Error de conexión' } }; }
+}
+
+function goto(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelector(`[onclick="goto('${page}')"]`)?.classList.add('active');
+  const titles = { dashboard:'Dashboard', productos:'Productos', usuarios:'Usuarios', roles:'Roles', permisos:'Permisos ABAC', audit:'Audit Log', mfa:'Configurar MFA' };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  if (page==='productos') loadProductos();
+  if (page==='usuarios') loadUsuarios();
+  if (page==='roles') loadRoles();
+  if (page==='audit') loadAudit();
+  if (page==='dashboard') loadDashboard();
+}
+
+function logout() { localStorage.clear(); window.location.href='/'; }
+
+// ── DASHBOARD ────────────────────────────────────────────────
+async function loadDashboard() {
+  const [p, u, r, a] = await Promise.all([
+    api('GET','/productos'), api('GET','/usuarios'), api('GET','/roles'), api('GET','/productos')
+  ]);
+  if (p?.ok) {
+    document.getElementById('stat-productos').textContent = p.data.total || 0;
+    document.getElementById('stat-premium').textContent = (p.data.data||[]).filter(x=>x.es_premium).length;
+  }
+  if (u?.ok) document.getElementById('stat-usuarios').textContent = (u.data.data||[]).length;
+  if (r?.ok) document.getElementById('stat-roles').textContent = (r.data.data||[]).length;
+  // Audit mini
+  const al = await api('GET','/productos/audit-log');
+  if (al?.ok) {
+    const tbody = document.getElementById('audit-mini');
+    tbody.innerHTML = (al.data.data||[]).slice(0,5).map(x=>`
+      <tr><td>${new Date(x.fecha).toLocaleString('es-PE')}</td><td>${x.nombre_completo||'-'}</td>
+          <td><code class="token-chip" style="font-size:10px">${x.accion}</code></td><td>${x.recurso}</td></tr>`).join('');
+    if (!tbody.innerHTML) tbody.innerHTML = '<tr><td colspan="4" class="empty"><span>📋</span>Sin registros aún</td></tr>';
+  }
+}
+
+// ── PRODUCTOS ────────────────────────────────────────────────
+async function loadProductos() {
+  const r = await api('GET','/productos');
+  const tbody = document.getElementById('tabla-productos');
+  if (!r?.ok) { tbody.innerHTML='<tr><td colspan="8" class="empty"><span>⚠️</span>'+r?.data?.error+'</td></tr>'; return; }
+  const productos = r.data.data || [];
+  tbody.innerHTML = productos.map(p => `
+    <tr>
+      <td>${p.id}</td>
+      <td><strong>${p.nombre}</strong>${p.descripcion?`<br><small style="color:var(--muted)">${p.descripcion}</small>`:''}</td>
+      <td>S/. ${parseFloat(p.precio).toFixed(2)}</td>
+      <td><span style="font-weight:600;color:${p.stock<5?'#dc2626':'#059669'}">${p.stock}</span></td>
+      <td>${p.categoria||'-'}</td>
+      <td>${p.tienda_nombre}</td>
+      <td><span class="badge ${p.es_premium?'badge-premium':'badge-normal'}">${p.es_premium?'⭐ Premium':'Normal'}</span></td>
+      <td style="white-space:nowrap">${accionesProductoHtml(p)}</td>
+    </tr>`).join('');
+  if (!tbody.innerHTML) tbody.innerHTML = '<tr><td colspan="8" class="empty"><span>📦</span>Sin productos</td></tr>';
+
+  // Botón crear
+  const btnDiv = document.getElementById('btn-crear-producto');
+  if (canCreate()) btnDiv.innerHTML = `<button class="btn btn-primary" onclick="abrirModalProducto()">+ Nuevo Producto</button>`;
+}
+
+function canCreate() { return ['Admin','Gerente','Empleado'].includes(ROL); }
+function canEdit()   { return ['Admin','Gerente','Empleado'].includes(ROL); }
+/** Botón visible; enabled solo si la API permitirá borrar (Admin siempre; Gerente solo no premium). */
+function deleteProductoState(p) {
+  if (ROL === 'Admin') return { show: true, enabled: true, title: '' };
+  if (ROL === 'Gerente') {
+    if (p.es_premium) {
+      return { show: true, enabled: false, title: 'Los gerentes no pueden eliminar productos premium' };
+    }
+    return { show: true, enabled: true, title: '' };
+  }
+  if (ROL === 'Empleado') {
+    return { show: true, enabled: false, title: 'Los empleados no pueden eliminar productos' };
+  }
+  return { show: false, enabled: false, title: '' };
+}
+
+function accionesProductoHtml(p) {
+  const parts = [];
+  if (canEdit()) {
+    parts.push(`<button type="button" class="btn btn-warning btn-sm" onclick="editarProducto(${p.id})">✏️</button>`);
+  }
+  const del = deleteProductoState(p);
+  if (del.show) {
+    const titleAttr = del.title ? ` title="${del.title.replace(/"/g, '&quot;')}"` : '';
+    if (del.enabled) {
+      const safeName = JSON.stringify(p.nombre || '');
+      parts.push(`<button type="button" class="btn btn-danger btn-sm" onclick="eliminarProducto(${p.id}, ${safeName})"${titleAttr}>🗑️</button>`);
+    } else {
+      parts.push(`<button type="button" class="btn btn-danger btn-sm" disabled style="opacity:.45;cursor:not-allowed"${titleAttr}>🗑️</button>`);
+    }
+  }
+  if (!parts.length) return '<span style="color:var(--muted);font-size:12px">Solo lectura</span>';
+  return parts.join(' ');
+}
+
+function abrirModalProducto(data=null) {
+  editingProdId = data?.id || null;
+  document.getElementById('modal-prod-title').textContent = data ? 'Editar Producto' : 'Nuevo Producto';
+  document.getElementById('prod-nombre').value    = data?.nombre || '';
+  document.getElementById('prod-desc').value      = data?.descripcion || '';
+  document.getElementById('prod-precio').value    = data?.precio || '';
+  document.getElementById('prod-stock').value     = data?.stock || 0;
+  document.getElementById('prod-categoria').value = data?.categoria || '';
+  document.getElementById('prod-tienda').value    = data?.tienda_id || 1;
+  document.getElementById('prod-premium').value   = data?.es_premium ? 'true' : 'false';
+  document.getElementById('modal-prod-error').style.display='none';
+  document.getElementById('modal-producto').classList.add('show');
+}
+
+async function editarProducto(id) {
+  const r = await api('GET',`/productos/${id}`);
+  if (r?.ok) abrirModalProducto(r.data.data);
+}
+
+async function guardarProducto() {
+  const body = {
+    nombre:      document.getElementById('prod-nombre').value.trim(),
+    descripcion: document.getElementById('prod-desc').value.trim(),
+    precio:      parseFloat(document.getElementById('prod-precio').value),
+    stock:       parseInt(document.getElementById('prod-stock').value),
+    categoria:   document.getElementById('prod-categoria').value.trim(),
+    tienda_id:   parseInt(document.getElementById('prod-tienda').value),
+    es_premium:  document.getElementById('prod-premium').value === 'true',
+  };
+  const r = editingProdId
+    ? await api('PUT',`/productos/${editingProdId}`, body)
+    : await api('POST','/productos', body);
+  if (!r?.ok) { showModalAlert('modal-prod-error', r?.data?.error||'Error'); return; }
+  cerrarModal('modal-producto');
+  loadProductos();
+}
+
+async function eliminarProducto(id, nombre) {
+  if (!confirm(`¿Eliminar "${nombre}"?`)) return;
+  const r = await api('DELETE',`/productos/${id}`);
+  if (!r?.ok) alert(r?.data?.error || 'Error al eliminar');
+  loadProductos();
+}
+
+// ── USUARIOS ─────────────────────────────────────────────────
+async function loadUsuarios() {
+  const r = await api('GET','/usuarios');
+  const tbody = document.getElementById('tabla-usuarios');
+  if (!r?.ok) { tbody.innerHTML='<tr><td colspan="7" class="empty"><span>⚠️</span>Sin acceso</td></tr>'; return; }
+  const usuarios = r.data.data || [];
+  tbody.innerHTML = usuarios.map(u => `
+    <tr>
+      <td>${u.id}</td>
+      <td><strong>${u.nombre_completo}</strong></td>
+      <td>${u.email}</td>
+      <td>${u.tienda||'Sin tienda'}</td>
+      <td>${(u.roles||[]).map(rol=>`<span class="badge badge-${rol.toLowerCase()}">${rol}</span>`).join(' ')}</td>
+      <td><span class="badge ${u.activo&&!u.bloqueado?'badge-ok':'badge-block'}">${u.bloqueado?'🔒 Bloqueado':u.activo?'✓ Activo':'✗ Inactivo'}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-warning btn-sm" onclick="abrirAsignarRol(${u.id},'${u.nombre_completo}')">🎭 Rol</button>
+        ${u.bloqueado?`<button class="btn btn-success btn-sm" onclick="desbloquear(${u.id})">🔓</button>`:''}
+      </td>
+    </tr>`).join('');
+}
+
+let rolesCache = [];
+async function abrirAsignarRol(userId, nombre) {
+  asignarUserId = userId;
+  document.getElementById('asignar-rol-user').textContent = 'Usuario: '+nombre;
+  const r = await api('GET','/roles');
+  rolesCache = r?.data?.data || [];
+  document.getElementById('asignar-rol-select').innerHTML = rolesCache.map(r=>`<option value="${r.id}">${r.nombre}</option>`).join('');
+  document.getElementById('modal-asignar-rol').classList.add('show');
+}
+
+async function confirmarAsignarRol() {
+  const rol_id = parseInt(document.getElementById('asignar-rol-select').value);
+  const r = await api('POST',`/usuarios/${asignarUserId}/roles`, { rol_id });
+  if (!r?.ok) { showModalAlert('modal-asignar-error', r?.data?.error); return; }
+  cerrarModal('modal-asignar-rol');
+  loadUsuarios();
+}
+
+async function desbloquear(id) {
+  await api('PUT',`/usuarios/${id}`, { bloqueado:false, intentos_fallidos:0 });
+  loadUsuarios();
+}
+
+// ── ROLES ─────────────────────────────────────────────────────
+async function loadRoles() {
+  const r = await api('GET','/roles');
+  const tbody = document.getElementById('tabla-roles');
+  const roles = r?.data?.data || [];
+  tbody.innerHTML = roles.map(r => `
+    <tr>
+      <td>${r.id}</td>
+      <td><span class="badge badge-${r.nombre.toLowerCase()}">${r.nombre}</span></td>
+      <td>${r.descripcion||'-'}</td>
+      <td>${new Date(r.fecha_creacion).toLocaleDateString('es-PE')}</td>
+      <td>${ROL==='Admin'?`<button class="btn btn-warning btn-sm" onclick="editarRol(${r.id},'${r.nombre}','${r.descripcion||''}')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="eliminarRol(${r.id},'${r.nombre}')">🗑️</button>`:'<span style="color:var(--muted);font-size:12px">Solo lectura</span>'}</td>
+    </tr>`).join('');
+
+  const btnDiv = document.getElementById('btn-crear-rol');
+  if (ROL==='Admin') btnDiv.innerHTML = `<button class="btn btn-primary" onclick="abrirModalRol()">+ Nuevo Rol</button>`;
+}
+
+function abrirModalRol(data=null) {
+  editingRolId = data?.id || null;
+  document.getElementById('modal-rol-title').textContent = data ? 'Editar Rol' : 'Nuevo Rol';
+  document.getElementById('rol-nombre').value = data?.nombre || '';
+  document.getElementById('rol-desc').value   = data?.desc   || '';
+  document.getElementById('modal-rol-error').style.display='none';
+  document.getElementById('modal-rol').classList.add('show');
+}
+
+function editarRol(id, nombre, desc) { abrirModalRol({ id, nombre, desc }); }
+
+async function guardarRol() {
+  const body = { nombre: document.getElementById('rol-nombre').value.trim(), descripcion: document.getElementById('rol-desc').value.trim() };
+  const r = editingRolId ? await api('PUT',`/roles/${editingRolId}`,body) : await api('POST','/roles',body);
+  if (!r?.ok) { showModalAlert('modal-rol-error', r?.data?.error); return; }
+  cerrarModal('modal-rol'); loadRoles();
+}
+
+async function eliminarRol(id, nombre) {
+  if (!confirm(`¿Eliminar rol "${nombre}"?`)) return;
+  const r = await api('DELETE',`/roles/${id}`);
+  if (!r?.ok) alert(r?.data?.error);
+  loadRoles();
+}
+
+// ── AUDIT ──────────────────────────────────────────────────────
+async function loadAudit() {
+  const r = await api('GET','/productos/audit-log');
+  const tbody = document.getElementById('tabla-audit');
+  if (!r?.ok) { tbody.innerHTML='<tr><td colspan="5" class="empty"><span>⚠️</span>Sin acceso</td></tr>'; return; }
+  tbody.innerHTML = (r.data.data||[]).map(x=>`
+    <tr>
+      <td>${new Date(x.fecha).toLocaleString('es-PE')}</td>
+      <td>${x.nombre_completo||'-'}<br><small style="color:var(--muted)">${x.email||''}</small></td>
+      <td><code class="token-chip" style="font-size:10px">${x.accion}</code></td>
+      <td>${x.recurso}</td>
+      <td><code style="font-size:10px;font-family:var(--mono);color:var(--violet);word-break:break-all">${JSON.stringify(x.detalle||{}).substring(0,60)}...</code></td>
+    </tr>`).join('');
+  if (!tbody.innerHTML) tbody.innerHTML = '<tr><td colspan="5" class="empty"><span>📋</span>Sin registros</td></tr>';
+}
+
+// ── MFA ────────────────────────────────────────────────────────
+async function activarMFA() {
+  const r = await api('POST','/auth/mfa/activar');
+  if (!r?.ok) { alert(r?.data?.error); return; }
+  document.getElementById('mfa-qr').style.display='block';
+  document.getElementById('mfa-qr-img').src = r.data.qr;
+  document.getElementById('mfa-secret').textContent = r.data.secret;
+  const al = document.getElementById('mfa-alert');
+  al.textContent='✓ MFA activado correctamente'; al.style.display='block';
+}
+
+// ── SIMULADOR ABAC ────────────────────────────────────────────
+function simularPermiso() {
+  const rol       = document.getElementById('sim-rol').value;
+  const tiendaU   = parseInt(document.getElementById('sim-tienda-user').value);
+  const accion    = document.getElementById('sim-accion').value;
+  const tiendaP   = parseInt(document.getElementById('sim-tienda-prod').value);
+  const premium   = document.getElementById('sim-premium').value === 'true';
+  const campo     = document.getElementById('sim-campo').value;
+
+  const usuario  = { rol, tienda_id: tiendaU };
+  const producto = { tienda_id: tiendaP, es_premium: premium };
+  const campos   = accion === 'UPDATE' ? [campo] : null;
+
+  // Lógica replicada del backend
+  let permitido = false, razon = '';
+  switch(accion) {
+    case 'SELECT':
+      if (rol==='Admin'||rol==='Auditor') { permitido=true; razon='Acceso permitido'; }
+      else if ((rol==='Gerente'||rol==='Empleado') && tiendaU===tiendaP) { permitido=true; razon='Acceso permitido'; }
+      else { razon='Solo puedes consultar productos de tu tienda'; }
+      break;
+    case 'INSERT':
+      if (rol==='Auditor') { razon='Los auditores no pueden crear productos'; }
+      else if (rol==='Admin') { permitido=true; razon='Acceso permitido'; }
+      else if (rol==='Gerente') { if(tiendaP!==tiendaU){ razon='Solo puedes crear productos en tu tienda'; } else { permitido=true; razon='Acceso permitido'; } }
+      else if (rol==='Empleado') { if(tiendaP!==tiendaU){ razon='Solo puedes crear productos en tu tienda'; } else if(premium){ razon='Los empleados solo pueden crear productos no premium en su tienda'; } else { permitido=true; razon='Acceso permitido'; } }
+      break;
+    case 'UPDATE':
+      if (rol==='Auditor') { razon='Los auditores no pueden modificar productos'; }
+      else if (rol==='Admin') { permitido=true; razon='Acceso permitido'; }
+      else if (rol==='Gerente') { if(tiendaP!==tiendaU){ razon='Solo puedes modificar productos de tu tienda'; } else if(campo==='categoria'){ razon='Los gerentes no pueden modificar la categoría'; } else { permitido=true; razon='Acceso permitido'; } }
+      else if (rol==='Empleado') { if(tiendaP!==tiendaU){ razon='Solo puedes modificar productos de tu tienda'; } else if(campo!=='stock'){ razon='Los empleados solo pueden modificar el stock'; } else { permitido=true; razon='Acceso permitido'; } }
+      break;
+    case 'DELETE':
+      if (rol==='Empleado') { razon='Los empleados no pueden eliminar productos'; }
+      else if (rol==='Auditor') { razon='Los auditores no pueden eliminar productos'; }
+      else if (rol==='Admin') { permitido=true; razon='Acceso permitido'; }
+      else if (rol==='Gerente') { if(tiendaP!==tiendaU){ razon='Solo puedes eliminar productos de tu tienda'; } else if(premium){ razon='Los gerentes no pueden eliminar productos premium'; } else { permitido=true; razon='Acceso permitido'; } }
+      break;
+  }
+
+  const div = document.getElementById('sim-resultado');
+  div.style.display = 'block';
+  div.className = 'sim-result ' + (permitido ? 'sim-ok' : 'sim-deny');
+  div.innerHTML = `${permitido?'✅':'❌'} <strong>${permitido?'PERMITIDO':'DENEGADO'}</strong> — ${razon}
+    <small>Rol: ${rol} · Acción: ${accion} · Tienda usuario: ${tiendaU} · Tienda producto: ${tiendaP} · Premium: ${premium}</small>`;
+}
+
+// ── HELPERS ───────────────────────────────────────────────────
+function cerrarModal(id) { document.getElementById(id).classList.remove('show'); }
+function showModalAlert(id, msg) { const el=document.getElementById(id); el.textContent=msg; el.style.display='block'; }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('show'); });
+});
+
+// Iniciar: sincroniza rol desde la BD (p. ej. tras asignación por un admin)
+sincronizarPerfil().then(() => loadDashboard());
+</script>
+</body>
+</html>

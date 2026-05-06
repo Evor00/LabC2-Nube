@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechStore · Iniciar sesión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #e8edf5;
+    --bg-mesh-1: rgba(37, 99, 235, 0.09);
+    --bg-mesh-2: rgba(124, 58, 237, 0.07);
+    --surface: #ffffff;
+    --surface-muted: #f1f5f9;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.1);
+    --violet: #7c3aed;
+    --border: #e2e8f0;
+    --err-bg: #fef2f2;
+    --err: #dc2626;
+    --ok-bg: #ecfdf5;
+    --ok: #059669;
+    --radius: 16px;
+    --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 20px 50px -12px rgba(15, 23, 42, 0.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { min-height: 100%; }
+  body {
+    font-family: var(--font);
+    min-height: 100vh;
+    color: var(--ink);
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 100% 80% at 0% 0%, var(--bg-mesh-1), transparent 50%),
+      radial-gradient(ellipse 80% 70% at 100% 100%, var(--bg-mesh-2), transparent 45%),
+      radial-gradient(ellipse 60% 50% at 50% 50%, rgba(255, 255, 255, 0.5), transparent);
+  }
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+    background-image: radial-gradient(circle at 1px 1px, rgba(15, 23, 42, 0.06) 1px, transparent 0);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 75% 75% at 50% 40%, black, transparent);
+  }
+  .wrap { position: relative; z-index: 1; width: 100%; max-width: 440px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 4px);
+    padding: 36px 32px 40px;
+    box-shadow: var(--shadow);
+  }
+  .brand { text-align: center; margin-bottom: 28px; }
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    background: var(--accent-soft);
+    margin-bottom: 16px;
+  }
+  .brand h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .brand p { color: var(--muted); font-size: 14px; margin-top: 6px; line-height: 1.5; }
+  .brand .tagline {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--violet);
+    margin-top: 10px;
+    font-weight: 500;
+  }
+
+  .tab-btns {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 24px;
+    padding: 5px;
+    border-radius: 14px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 11px 12px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    transition: color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), #4f46e5);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    margin-top: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  label:first-of-type { margin-top: 0; }
+
+  input,
+  select {
+    width: 100%;
+    padding: 13px 14px;
+    font-family: var(--font);
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input::placeholder { color: #94a3b8; }
+  input:focus,
+  select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  }
+  select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  .btn {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 12px;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #4338ca);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.28);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.32);
+  }
+  .btn-secondary {
+    margin-top: 12px;
+    background: var(--surface);
+    color: var(--accent);
+    border: 1px solid rgba(37, 99, 235, 0.35);
+  }
+  .btn-secondary:hover { background: var(--accent-soft); }
+
+  .alert {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-top: 14px;
+    display: none;
+    font-family: var(--mono);
+  }
+  .alert-error { background: var(--err-bg); color: var(--err); border: 1px solid #fecaca; }
+  .alert-success { background: var(--ok-bg); color: var(--ok); border: 1px solid #a7f3d0; }
+
+  #mfa-section { display: none; }
+  .mfa-head { text-align: center; margin-bottom: 20px; }
+  .mfa-head .glyph {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--accent-soft), rgba(124, 58, 237, 0.12));
+    border: 1px solid var(--border);
+    font-size: 26px;
+    color: var(--accent);
+  }
+  .mfa-head p { color: var(--ink); font-size: 15px; font-weight: 600; }
+  .mfa-head .sub { color: var(--muted); font-size: 13px; margin-top: 8px; line-height: 1.45; font-weight: 400; }
+
+  #mfa-codigo { font-family: var(--mono); letter-spacing: 0.35em; font-size: 22px !important; }
+  .mfa-metodo { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; color: var(--ink); }
+  .mfa-metodo label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500; text-transform: none; letter-spacing: 0; margin: 0; }
+  .mfa-metodo input { width: auto; accent-color: var(--accent); }
+
+  .loader {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(37, 99, 235, 0.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .corner-deco {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    pointer-events: none;
+    opacity: 0.35;
+    border: 2px solid rgba(37, 99, 235, 0.2);
+    border-radius: 20px;
+  }
+  .corner-deco.tl { top: -10px; left: -10px; border-right: none; border-bottom: none; }
+  .corner-deco.br { bottom: -10px; right: -10px; border-left: none; border-top: none; }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="wrap">
+  <span class="corner-deco tl"></span>
+  <span class="corner-deco br"></span>
+  <div class="card">
+    <div class="logo brand">
+      <div class="brand-badge">Secure Console</div>
+      <h1>TechStore</h1>
+      <p>Inventario centralizado · Control de acceso granular</p>
+      <div class="tagline">JWT · MFA · RBAC · ABAC</div>
+    </div>
+
+    <div class="tab-btns">
+      <button type="button" class="tab-btn active" onclick="showTab('login')">Iniciar sesión</button>
+      <button type="button" class="tab-btn" onclick="showTab('registro')">Registro</button>
+    </div>
+
+    <div id="login-section">
+      <label for="login-email">Correo</label>
+      <input type="email" id="login-email" placeholder="usuario@techstore.com" autocomplete="username">
+      <label for="login-pass">Contraseña</label>
+      <input type="password" id="login-pass" placeholder="············" autocomplete="current-password">
+      <button type="button" class="btn btn-primary" onclick="hacerLogin()">
+        <span id="login-txt">Entrar al sistema</span>
+        <div class="loader" id="login-loader"></div>
+      </button>
+      <div class="alert alert-error" id="login-error"></div>
+      <div class="alert alert-success" id="login-ok"></div>
+    </div>
+
+    <div id="registro-section" style="display:none">
+      <label for="reg-nombre">Nombre completo</label>
+      <input type="text" id="reg-nombre" placeholder="Nombre y apellidos">
+      <label for="reg-email">Correo</label>
+      <input type="email" id="reg-email" placeholder="correo@empresa.com">
+      <label for="reg-pass">Contraseña <span style="text-transform:none;letter-spacing:0;color:var(--muted);font-weight:500">· 8+ · mayús · número · símbolo</span></label>
+      <input type="password" id="reg-pass" placeholder="Ej: Min8!Mayus1">
+      <label for="reg-tienda">Tienda asignada</label>
+      <select id="reg-tienda">
+        <option value="">Sin tienda asignada</option>
+        <option value="1">TechStore Lima Centro</option>
+        <option value="2">TechStore Miraflores</option>
+        <option value="3">TechStore Arequipa</option>
+      </select>
+      <button type="button" class="btn btn-primary" onclick="hacerRegistro()">Crear cuenta</button>
+      <div class="alert alert-error" id="reg-error"></div>
+      <div class="alert alert-success" id="reg-ok"></div>
+    </div>
+
+    <div id="mfa-section">
+      <div class="mfa-head">
+        <div class="glyph">◈</div>
+        <p>Verificación en dos pasos</p>
+        <p class="sub" id="mfa-sub">Elige cómo verificas e introduce el código de 6 dígitos.</p>
+      </div>
+      <div class="mfa-metodo">
+        <label><input type="radio" name="mfa-metodo" value="email" checked onchange="actualizarTextoMfa()"> Código por correo</label>
+        <label><input type="radio" name="mfa-metodo" value="totp" onchange="actualizarTextoMfa()"> App Authenticator (TOTP)</label>
+      </div>
+      <label for="mfa-codigo">Código MFA</label>
+      <input type="text" id="mfa-codigo" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code" style="text-align:center">
+      <button type="button" class="btn btn-primary" onclick="verificarMFA()">Verificar y continuar</button>
+      <button type="button" class="btn btn-secondary" onclick="volverLogin()">← Volver al login</button>
+      <div class="alert alert-error" id="mfa-error"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let mfaUserId = null;
+
+function actualizarTextoMfa() {
+  const totp = document.querySelector('input[name="mfa-metodo"][value="totp"]').checked;
+  document.getElementById('mfa-sub').textContent = totp
+    ? 'Abre Google Authenticator (u otra app) y copia el código de 6 dígitos.'
+    : 'Revisa tu correo o la consola del servidor en desarrollo ([MFA dev]).';
+}
+
+function showTab(t) {
+  document.getElementById('login-section').style.display = t==='login'?'block':'none';
+  document.getElementById('registro-section').style.display = t==='registro'?'block':'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i)=> b.classList.toggle('active', (i===0&&t==='login')||(i===1&&t==='registro')));
+}
+
+function showAlert(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(()=> el.style.display='none', 5000);
+}
+
+function setLoading(on) {
+  document.getElementById('login-txt').style.display = on?'none':'inline';
+  document.getElementById('login-loader').style.display = on?'block':'none';
+}
+
+async function hacerLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-pass').value;
+  if (!email || !password) return showAlert('login-error','Completa todos los campos');
+  setLoading(true);
+  try {
+    const r = await fetch('/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email,password}) });
+    const d = await r.json();
+    setLoading(false);
+    if (!r.ok) return showAlert('login-error', d.error + (d.intentos ? ` (${d.intentos})` : ''));
+    if (d.mfa) {
+      mfaUserId = d.userId;
+      document.getElementById('login-section').style.display='none';
+      document.querySelectorAll('.tab-btns')[0].style.display='none';
+      document.getElementById('mfa-section').style.display='block';
+      document.querySelector('input[name="mfa-metodo"][value="email"]').checked = true;
+      actualizarTextoMfa();
+    } else {
+      localStorage.setItem('token', d.token);
+      localStorage.setItem('rol', d.rol != null && d.rol !== '' ? d.rol : '');
+      localStorage.setItem('nombre', d.nombre);
+      showAlert('login-ok','Sesión iniciada · ' + d.nombre);
+      setTimeout(()=> window.location.href='/dashboard.html', 800);
+    }
+  } catch(e) { setLoading(false); showAlert('login-error','Error de conexión con el servidor'); }
+}
+
+async function verificarMFA() {
+  const codigo = document.getElementById('mfa-codigo').value.trim();
+  if (codigo.length !== 6) return showAlert('mfa-error','El código debe tener 6 dígitos');
+  const metodo = document.querySelector('input[name="mfa-metodo"]:checked').value;
+  const body = { userId: mfaUserId, codigo };
+  if (metodo === 'totp') body.metodo = 'totp';
+  try {
+    const r = await fetch('/api/auth/mfa/verificar', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) return showAlert('mfa-error', d.error);
+    localStorage.setItem('token', d.token);
+    localStorage.setItem('rol', d.rol != null && d.rol !== '' ? d.rol : '');
+    localStorage.setItem('nombre', d.nombre);
+    window.location.href='/dashboard.html';
+  } catch(e) { showAlert('mfa-error','Error de conexión'); }
+}
+
+async function hacerRegistro() {
+  const nombre_completo = document.getElementById('reg-nombre').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-pass').value;
+  const tienda_id = document.getElementById('reg-tienda').value;
+  if (!nombre_completo || !email || !password) return showAlert('reg-error','Completa todos los campos');
+  try {
+    const r = await fetch('/api/auth/registro', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email,password,nombre_completo,tienda_id:tienda_id||null}) });
+    const d = await r.json();
+    if (!r.ok) return showAlert('reg-error', d.errores ? d.errores.join(', ') : d.error);
+    showAlert('reg-ok','Cuenta creada · ahora inicia sesión');
+    setTimeout(()=> showTab('login'), 1500);
+  } catch(e) { showAlert('reg-error','Error de conexión'); }
+}
+
+function volverLogin() {
+  document.getElementById('mfa-section').style.display='none';
+  document.querySelectorAll('.tab-btns')[0].style.display='flex';
+  document.getElementById('login-section').style.display='block';
+  mfaUserId = null;
+}
+
+document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') hacerLogin(); });
+document.getElementById('mfa-codigo').addEventListener('keydown', e => { if(e.key==='Enter') verificarMFA(); });
+</script>
+</body>
+</html>
